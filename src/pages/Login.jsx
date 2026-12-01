@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Bot, LogIn, Loader2, AlertCircle } from 'lucide-react';
+import { Bot, LogIn, Loader2, AlertCircle, KeyRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+
+const DEMO_EMAIL = 'demo@agentforge.studio';
+const DEMO_PASS = 'DemoPass123!';
 
 export function Login() {
   const { login } = useAuth();
@@ -20,6 +23,24 @@ export function Login() {
       navigate('/');
     } catch (err) {
       setError(err.response?.data?.message || 'Unable to sign in. Check your credentials.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDemoLogin = async () => {
+    setEmail(DEMO_EMAIL);
+    setPassword(DEMO_PASS);
+    setError('');
+    setSubmitting(true);
+    try {
+      await login(DEMO_EMAIL, DEMO_PASS);
+      navigate('/');
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          'Demo sign-in failed. Ensure Supabase schema.sql is applied and the server restarted.'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -77,6 +98,32 @@ export function Login() {
             Sign In
           </button>
         </form>
+
+        {/* Demo Verification Credentials Box */}
+        <div className="mt-5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-3.5">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-300">
+              <KeyRound className="w-3.5 h-3.5" />
+              Demo Account (For Verification)
+            </span>
+          </div>
+          <div className="text-xs font-mono text-slate-300 space-y-0.5 mb-2.5">
+            <div>
+              <span className="text-slate-400">Email:</span> {DEMO_EMAIL}
+            </div>
+            <div>
+              <span className="text-slate-400">Password:</span> {DEMO_PASS}
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={submitting}
+            onClick={handleDemoLogin}
+            className="w-full rounded-lg border border-indigo-400/40 bg-indigo-600/25 hover:bg-indigo-600/40 px-3 py-1.5 text-xs font-semibold text-indigo-200 transition disabled:opacity-50 cursor-pointer"
+          >
+            Fill &amp; Sign In as Demo User
+          </button>
+        </div>
 
         <p className="mt-6 text-center text-xs text-slate-400">
           Need an account?{' '}

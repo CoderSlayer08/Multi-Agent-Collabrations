@@ -192,6 +192,16 @@ export function StudioDashboard() {
     }
   };
 
+  const handleReset = () => {
+    closeStream();
+    setActiveRun(null);
+    setTraces([]);
+    setPublishedArtifact(null);
+    setErrorMsg('');
+    setUncertainPrompt(null);
+    setSearchParams({});
+  };
+
   const isRunning = activeRun?.status === 'RUNNING';
 
   return (
@@ -216,6 +226,13 @@ export function StudioDashboard() {
                 Turn {activeRun.current_turn ?? 0} / {activeRun.max_turns ?? maxTurns}
               </span>
               <RunStatusBadge status={activeRun.status} />
+              <button
+                type="button"
+                onClick={handleReset}
+                className="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+              >
+                New Run
+              </button>
             </div>
           )}
         </div>
