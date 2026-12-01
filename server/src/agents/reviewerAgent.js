@@ -1,5 +1,6 @@
 import { LlmAgent, FunctionTool } from '@google/adk';
 import { z } from 'zod';
+import { env } from '../config/env.js';
 
 const exitLoopTool = new FunctionTool({
   name: 'exit_loop',
@@ -24,10 +25,10 @@ const exitLoopTool = new FunctionTool({
   },
 });
 
-export function createReviewerAgent() {
+export function createReviewerAgent(modelName = env.GEMINI_MODEL) {
   return new LlmAgent({
     name: 'reviewer',
-    model: 'gemini-2.5-flash',
+    model: modelName,
     description:
       'Audits the current draft against the user goal, plan, and verified research notes, scoring quality and triggering exit_loop when >= 8/10.',
     instruction: `You are the Strict Editorial & Technical Reviewer in AgentForge Studio.

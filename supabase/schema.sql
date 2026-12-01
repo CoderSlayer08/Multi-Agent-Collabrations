@@ -84,6 +84,18 @@ create index if not exists idx_published_artifacts_run_id on public.published_ar
 create index if not exists idx_published_artifacts_published_at on public.published_artifacts (published_at desc);
 
 -- ============================================================================
+-- PRIVILEGES FOR BACKEND SERVICE ROLE
+-- Explicitly grant schema and table access so service_role / sb_secret keys
+-- can read and write all tables cleanly without 42501 permission denied errors.
+-- ============================================================================
+grant usage on schema public to service_role;
+grant all on table public.users to service_role;
+grant all on table public.agent_runs to service_role;
+grant all on table public.agent_traces to service_role;
+grant all on table public.published_artifacts to service_role;
+grant all on all sequences in schema public to service_role;
+
+-- ============================================================================
 -- ROW LEVEL SECURITY (RLS) POLICIES
 -- Note: The Express backend uses the Supabase service_role key, which bypasses RLS
 -- after validating the user's JWT and enforcing user_id ownership in queries.

@@ -156,7 +156,7 @@ export const dataCalculatorTool = new FunctionTool({
     totalReturn: z.number().optional().describe('Total expected return/savings for ROI.'),
     beginningValue: z.number().optional().describe('Starting value for CAGR.'),
     endingValue: z.number().optional().describe('Ending value for CAGR.'),
-    years: z.number().positive().optional().describe('Number of years for CAGR or TCO projection.'),
+    years: z.number().optional().describe('Positive number of years for CAGR or TCO projection.'),
     monthlyCost: z.number().optional().describe('Recurring monthly cost for TCO projection.'),
     oneTimeSetupCost: z.number().optional().default(0).describe('Upfront setup cost for TCO.'),
   }),
@@ -195,6 +195,9 @@ export const dataCalculatorTool = new FunctionTool({
         const start = input.beginningValue ?? 0;
         const end = input.endingValue ?? 0;
         const yrs = input.years ?? 1;
+        if (yrs <= 0) {
+          throw new Error('`years` must be greater than 0 for CAGR.');
+        }
         if (start <= 0 || end <= 0) {
           throw new Error('`beginningValue` and `endingValue` must be > 0 for CAGR.');
         }
@@ -219,6 +222,9 @@ export const dataCalculatorTool = new FunctionTool({
         const monthly = input.monthlyCost ?? 0;
         const setup = input.oneTimeSetupCost ?? 0;
         const yrs = input.years ?? 1;
+        if (yrs <= 0) {
+          throw new Error('`years` must be greater than 0 for TCO projection.');
+        }
         const months = Math.round(yrs * 12);
         const totalCost = setup + monthly * months;
         return {

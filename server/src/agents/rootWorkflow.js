@@ -16,14 +16,14 @@ export const APP_NAME = 'agentforge_studio';
  *      - writer (LlmAgent) -> session.state.current_draft
  *      - reviewer (LlmAgent + exit_loop) -> session.state.review_feedback (escalates when approved && score >= 8)
  */
-export function createAgentForgeWorkflow({ maxTurns = 6 } = {}) {
+export function createAgentForgeWorkflow({ maxTurns = 6, modelName } = {}) {
   const clampedTurns = Math.max(3, Math.min(6, Number(maxTurns) || 6));
   const loopMaxIterations = Math.max(1, Math.min(4, clampedTurns - 2));
 
-  const planner = createPlannerAgent();
-  const researcher = createResearcherAgent();
-  const writer = createWriterAgent();
-  const reviewer = createReviewerAgent();
+  const planner = createPlannerAgent(modelName);
+  const researcher = createResearcherAgent(modelName);
+  const writer = createWriterAgent(modelName);
+  const reviewer = createReviewerAgent(modelName);
 
   const draftReviewLoop = new LoopAgent({
     name: 'draft_review_loop',
@@ -47,9 +47,12 @@ export function createAgentForgeWorkflow({ maxTurns = 6 } = {}) {
   };
 }
 
-export function createWorkflowRunner({ maxTurns = 6 } = {}) {
+export function createWorkflowRunner({ maxTurns = 6, modelName } = {}) {
   const sessionService = new InMemorySessionService();
-  const { rootWorkflow, loopMaxIterations, clampedTurns } = createAgentForgeWorkflow({ maxTurns });
+  const { rootWorkflow, loopMaxIterations, clampedTurns } = createAgentForgeWorkflow({
+    maxTurns,
+    modelName,
+  });
 
   const runner = new Runner({
     appName: APP_NAME,

@@ -1,5 +1,6 @@
 import { LlmAgent } from '@google/adk';
 import { z } from 'zod';
+import { env } from '../config/env.js';
 
 export const planOutputSchema = z.object({
   goal_summary: z.string().describe('Concise restatement of the user objective.'),
@@ -17,10 +18,10 @@ export const planOutputSchema = z.object({
   success_criteria: z.array(z.string()).describe('Quality gates the Reviewer must verify.'),
 });
 
-export function createPlannerAgent() {
+export function createPlannerAgent(modelName = env.GEMINI_MODEL) {
   return new LlmAgent({
     name: 'planner',
-    model: 'gemini-2.5-flash',
+    model: modelName,
     description:
       'Breaks down the user goal into an actionable execution plan with specific tool assignments for the researcher.',
     instruction: `You are the Lead Strategic Planner in AgentForge Studio.

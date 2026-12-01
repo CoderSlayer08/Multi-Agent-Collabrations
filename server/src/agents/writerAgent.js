@@ -1,9 +1,10 @@
 import { LlmAgent } from '@google/adk';
+import { env } from '../config/env.js';
 
-export function createWriterAgent() {
+export function createWriterAgent(modelName = env.GEMINI_MODEL) {
   return new LlmAgent({
     name: 'writer',
-    model: 'gemini-2.5-flash',
+    model: modelName,
     description:
       'Synthesizes the execution plan, verified research notes, and any reviewer critique into a polished Markdown deliverable.',
     instruction: `You are the Principal Technical Writer in AgentForge Studio.

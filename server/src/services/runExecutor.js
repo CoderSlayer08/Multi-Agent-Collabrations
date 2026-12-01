@@ -1,5 +1,6 @@
 import { getFunctionCalls, getFunctionResponses, stringifyContent } from '@google/adk';
 import { getSupabaseClient } from '../config/supabaseClient.js';
+import { env } from '../config/env.js';
 import { APP_NAME, createWorkflowRunner } from '../agents/rootWorkflow.js';
 import { withRetry } from '../utils/retry.js';
 
@@ -177,9 +178,27 @@ export async function executeAgentWorkflow({ runId, userId, goal, maxTurns }) {
       },
     });
 
+    const modelCandidates = [
+      ...new Set([
+        env.GEMINI_MODEL,
+        'gemini-3-flash-preview',
+        'gemini-3.5-flash-lite',
+        'gemini-3.1-flash-lite',
+        'gemini-3.8-flash',
+      ]),
+    ];
+    let attemptIndex = 0;
+
     const finalSession = await withRetry(
       async () => {
-        const { runner, sessionService } = createWorkflowRunner({ maxTurns });
+        const modelName = modelCandidates[Math.min(attemptIndex, modelCandidates.length - 1)];
+        attemptIndex += 1;
+        currentTurn = 0;
+        loopIteration = 0;
+        lastWriterDraft = '';
+        parsedPlan = null;
+
+        const { runner, sessionService } = createWorkflowRunner({ maxTurns, modelName });
         const sessionId = `run_${runId}_${Date.now()}`;
 
         await sessionService.createSession({
@@ -209,6 +228,20 @@ export async function executeAgentWorkflow({ runId, userId, goal, maxTurns }) {
         let seenResearcher = false;
 
         for await (const event of events) {
+          if (event.errorCode || event.errorMessage) {
+            const agentLabel = normalizeAgentName(event.author);
+            const adkErr = new Error(
+              `[${agentLabel}] Model error (${event.errorCode || 'UNKNOWN'}): ${
+                event.errorMessage || 'Unknown ADK model error'
+              }`
+            );
+            const parsedCode = Number(event.errorCode);
+            if (!Number.isNaN(parsedCode) && parsedCode > 0) {
+              adkErr.statusCode = parsedCode;
+            }
+            throw adkErr;
+          }
+
           const agentName = normalizeAgentName(event.author);
           const fnCalls = getFunctionCalls(event);
           const fnResponses = getFunctionResponses(event);
@@ -357,19 +390,25 @@ export async function executeAgentWorkflow({ runId, userId, goal, maxTurns }) {
       'No draft output was produced.';
 
     // Mandatory Human-in-the-Loop Gate: DO NOT auto-publish.
-    const { data: awaitingRun, error: updateErr } = await supabase
-      .from('agent_runs')
-      .update({
-        status: 'AWAITING_APPROVAL',
-        current_turn: currentTurn,
-        plan_json: parsedPlan,
-        final_output: finalOutput,
-      })
-      .eq('id', runId)
-      .select('*')
-      .single();
+    const awaitingRun = await withRetry(
+      async () => {
+        const { data, error: updateErr } = await supabase
+          .from('agent_runs')
+          .update({
+            status: 'AWAITING_APPROVAL',
+            current_turn: currentTurn,
+            plan_json: parsedPlan,
+            final_output: finalOutput,
+          })
+          .eq('id', runId)
+          .select('*')
+          .single();
 
-    if (updateErr) throw updateErr;
+        if (updateErr) throw updateErr;
+        return data;
+      },
+      { maxRetries: 2, baseDelayMs: 600 }
+    );
 
     await recordTrace({
       runId,

@@ -13,6 +13,7 @@ const envSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional().default(''),
   GEMINI_API_KEY: z.string().optional().default(''),
   GOOGLE_GENAI_API_KEY: z.string().optional().default(''),
+  GEMINI_MODEL: z.string().optional().default('gemini-3-flash-preview'),
   TAVILY_API_KEY: z.string().optional().default(''),
 });
 

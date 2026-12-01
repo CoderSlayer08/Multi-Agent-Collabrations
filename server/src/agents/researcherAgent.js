@@ -1,12 +1,13 @@
 import { LlmAgent } from '@google/adk';
+import { env } from '../config/env.js';
 import { webSearchTool } from '../tools/webSearchTool.js';
 import { supabaseKnowledgeTool } from '../tools/supabaseKnowledgeTool.js';
 import { dataCalculatorTool } from '../tools/calculatorTool.js';
 
-export function createResearcherAgent() {
+export function createResearcherAgent(modelName = env.GEMINI_MODEL) {
   return new LlmAgent({
     name: 'researcher',
-    model: 'gemini-2.5-flash',
+    model: modelName,
     description:
       'Executes the research plan using web search, Supabase workspace knowledge lookup, and safe quantitative calculations.',
     instruction: `You are the Senior Research Analyst in AgentForge Studio.
