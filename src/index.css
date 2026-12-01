@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@layer base {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #020617;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #1e293b;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #334155;
+  }
+}
+
+.prose-dark h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-top: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+.prose-dark h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid #1e293b;
+  padding-bottom: 0.35rem;
+}
+.prose-dark h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  margin-top: 1rem;
+  margin-bottom: 0.4rem;
+}
+.prose-dark p {
+  color: #cbd5e1;
+  line-height: 1.7;
+  margin-bottom: 0.85rem;
+}
+.prose-dark ul,
+.prose-dark ol {
+  color: #cbd5e1;
+  padding-left: 1.5rem;
+  margin-bottom: 0.85rem;
+}
+.prose-dark ul {
+  list-style-type: disc;
+}
+.prose-dark ol {
+  list-style-type: decimal;
+}
+.prose-dark li {
+  margin-bottom: 0.3rem;
+}
+.prose-dark code {
+  background: #0f172a;
+  color: #93c5fd;
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.25rem;
+  font-size: 0.875em;
+}
+.prose-dark pre {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 0.5rem;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  margin-bottom: 1rem;
+}
+.prose-dark pre code {
+  background: transparent;
+  padding: 0;
+  color: #e2e8f0;
+}
+.prose-dark table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+.prose-dark th,
+.prose-dark td {
+  border: 1px solid #1e293b;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+.prose-dark th {
+  background: #0f172a;
+  color: #f1f5f9;
+  font-weight: 600;
+}
+.prose-dark blockquote {
+  border-left: 3px solid #6366f1;
+  padding-left: 0.85rem;
+  color: #94a3b8;
+  font-style: italic;
+  margin-bottom: 0.85rem;
+}
+.prose-dark a {
+  color: #818cf8;
+  text-decoration: underline;
+}
